@@ -15,7 +15,7 @@
 | **Phase 0** | Documentation & Workspace Governance | PRD, Architecture, UI/UX System, Memory, Rules, Task Tracker | `[x] Completed` | 
 | **Phase 1** | Repository Scaffolding & Database Layer | Monorepo structure, MongoDB schemas, Seed scripts, Env configs | `[x] Completed` | 
 | **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[x] Completed` | 
-| **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[ ] Pending` | 
+| **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[x] Completed` | 
 | **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[ ] Pending` | 
 | **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[ ] Pending` | 
 | **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[ ] Pending` | 
@@ -80,27 +80,27 @@
 
 *Goal: Build a standalone, modular, unit-tested FastAPI triage service adhering strictly to the JSON contract in `architecture.md`.*
 
-* [ ] **T3.1 FastAPI Application Setup (`ai-service/app/`):**
+* [x] **T3.1 FastAPI Application Setup (`ai-service/app/`):**
 
-  * [ ] Implement `main.py` exposing `GET /health` and `POST /api/v1/analyze`.
+  * [x] Implement `main.py` exposing `GET /health` and `POST /api/v1/analyze`.
 
-  * [ ] Implement `schemas.py` with strict Pydantic models matching the Express $\leftrightarrow$ FastAPI contract.
+  * [x] Implement `schemas.py` with strict Pydantic models matching the Express $\leftrightarrow$ FastAPI contract.
 
-* [ ] **T3.2 Modular Inference Engine (`ai-service/app/classifier.py`):**
+* [x] **T3.2 Modular Inference Engine (`ai-service/app/classifier.py`):**
 
-  * [ ] Implement category classification across the 6 canonical campus domains.
+  * [x] Implement category classification across the 6 canonical campus domains.
 
-  * [ ] Implement severity/priority scoring (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) with keyword/semantic hazard detection and human-readable `rationale`.
+  * [x] Implement severity/priority scoring (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) with keyword/semantic hazard detection and human-readable `rationale`.
 
-  * [ ] Implement department mapping (`routingRecommendation`) and `requiresManualReview` flagging when confidence `< 0.60`.
+  * [x] Implement department mapping (`routingRecommendation`) and `requiresManualReview` flagging when confidence `< 0.60`.
 
-* [ ] **T3.3 Automated Pytest Suite (`ai-service/tests/`):**
+* [x] **T3.3 Automated Pytest Suite (`ai-service/tests/`):**
 
-  * [ ] Test electrical/safety hazard detection (`CRITICAL` priority verification).
+  * [x] Test electrical/safety hazard detection (`CRITICAL` priority verification).
 
-  * [ ] Test ambiguous/short input fallback (`requiresManualReview: true`).
+  * [x] Test ambiguous/short input fallback (`requiresManualReview: true`).
 
-  * [ ] Verify strict JSON schema compliance and sub-500ms local inference latency.
+  * [x] Verify strict JSON schema compliance and sub-500ms local inference latency.
 
 **Phase 3 Exit Criteria:** `pytest` passes 100% of unit and contract tests; FastAPI runs independently on port `8000` with live Swagger docs at `/docs`.
 
