@@ -14,7 +14,7 @@
 | ----- | ----- | ----- | ----- | 
 | **Phase 0** | Documentation & Workspace Governance | PRD, Architecture, UI/UX System, Memory, Rules, Task Tracker | `[x] Completed` | 
 | **Phase 1** | Repository Scaffolding & Database Layer | Monorepo structure, MongoDB schemas, Seed scripts, Env configs | `[x] Completed` | 
-| **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[ ] Pending` | 
+| **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[x] Completed` | 
 | **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[ ] Pending` | 
 | **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[ ] Pending` | 
 | **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[ ] Pending` | 
@@ -46,33 +46,33 @@
 
 *Goal: Build the transactional Express.js REST API, JWT authentication, RBAC guards, and deterministic state machine.*
 
-* [ ] **T2.1 Authentication & RBAC Middleware:**
+* [x] **T2.1 Authentication & RBAC Middleware:**
 
-  * [ ] Implement `POST /api/auth/register` and `POST /api/auth/login` with `bcrypt` password hashing and JWT token issuance.
+  * [x] Implement `POST /api/auth/register` and `POST /api/auth/login` with `bcrypt` password hashing and JWT token issuance.
 
-  * [ ] Implement `verifyToken` and `requireRole(...)` middlewares enforcing strict identity extraction from `req.user`.
+  * [x] Implement `verifyToken` and `requireRole(...)` middlewares enforcing strict identity extraction from `req.user`.
 
-* [ ] **T2.2 Finite State Machine (`server/src/services/stateMachineService.js`):**
+* [x] **T2.2 Finite State Machine (`server/src/services/stateMachineService.js`):**
 
-  * [ ] Enforce valid transitions (`SUBMITTED` $\rightarrow$ `TRIAGED` $\rightarrow$ `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED`, plus `REOPENED`).
+  * [x] Enforce valid transitions (`SUBMITTED` $\rightarrow$ `TRIAGED` $\rightarrow$ `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED`, plus `REOPENED`).
 
-  * [ ] Block unauthorized role transitions (e.g., prevent `DEPARTMENT_STAFF` from directly closing tickets or `COMPLAINANT` from assigning departments).
+  * [x] Block unauthorized role transitions (e.g., prevent `DEPARTMENT_STAFF` from directly closing tickets or `COMPLAINANT` from assigning departments).
 
-* [ ] **T2.3 Complaint Intake & Query Endpoints:**
+* [x] **T2.3 Complaint Intake & Query Endpoints:**
 
-  * [ ] `POST /api/complaints`: Validate payload, generate unique `trackingCode`, handle optional image upload (`<= 5MB`), persist initial `SUBMITTED` record with `COMPLAINT_CREATED` audit entry.
+  * [x] `POST /api/complaints`: Validate payload, generate unique `trackingCode`, handle optional image upload (`<= 5MB`), persist initial `SUBMITTED` record with `COMPLAINT_CREATED` audit entry.
 
-  * [ ] `GET /api/complaints`: Apply role-scoped filtering (own tickets for Complainants, department queue for Staff, all tickets + filters for Admin).
+  * [x] `GET /api/complaints`: Apply role-scoped filtering (own tickets for Complainants, department queue for Staff, all tickets + filters for Admin).
 
-  * [ ] `GET /api/complaints/:id`: Enforce ownership/department authorization and strip internal notes when returning to `COMPLAINANT` role.
+  * [x] `GET /api/complaints/:id`: Enforce ownership/department authorization and strip internal notes when returning to `COMPLAINANT` role.
 
-* [ ] **T2.4 Operational Mutation Endpoints:**
+* [x] **T2.4 Operational Mutation Endpoints:**
 
-  * [ ] `PATCH /api/complaints/:id/triage` (`ADMIN`): Confirm or override AI category/priority/department and advance status to `ASSIGNED`.
+  * [x] `PATCH /api/complaints/:id/triage` (`ADMIN`): Confirm or override AI category/priority/department and advance status to `ASSIGNED`.
 
-  * [ ] `PATCH /api/complaints/:id/status` (`DEPARTMENT_STAFF`, `ADMIN`): Transition `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED` with mandatory resolution notes.
+  * [x] `PATCH /api/complaints/:id/status` (`DEPARTMENT_STAFF`, `ADMIN`): Transition `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED` with mandatory resolution notes.
 
-  * [ ] `POST /api/complaints/:id/reopen` (`COMPLAINANT`, `ADMIN`): Reopen disputed resolutions with mandatory reason.
+  * [x] `POST /api/complaints/:id/reopen` (`COMPLAINANT`, `ADMIN`): Reopen disputed resolutions with mandatory reason.
 
 **Phase 2 Exit Criteria:** All core CRUD and state transitions pass REST API tests, and invalid transitions return HTTP `400`/`403` with audit trail integrity intact.
 
