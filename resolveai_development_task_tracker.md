@@ -17,7 +17,7 @@
 | **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[x] Completed` | 
 | **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[x] Completed` | 
 | **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[x] Completed` | 
-| **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[ ] Pending` | 
+| **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[x] Completed` | 
 | **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[ ] Pending` | 
 
 ## Phase 1: Repository Scaffolding & Database Layer
@@ -128,31 +128,31 @@
 
 *Goal: Implement the civic-clarity UI/UX system in React + Tailwind CSS with real API integration.*
 
-* [ ] **T5.1 Design System Foundation (`client/src/`):**
+* [x] **T5.1 Design System Foundation (`client/src/`):**
 
-  * [ ] Configure Tailwind typography (`Inter` + `JetBrains Mono`) and semantic color tokens per `design.md`.
+  * [x] Configure Tailwind typography (`Inter` + `JetBrains Mono`) and semantic color tokens per `design.md`.
 
-  * [ ] Build shared atomic components: `StatusBadge`, `PriorityPill`, `AiAdvisoryCard`, `AuditTimeline`, and `FallbackAlertBanner`.
+  * [x] Build shared atomic components: `StatusBadge`, `PriorityPill`, `AiAdvisoryCard`, `AuditTimeline`, and `FallbackAlertBanner`.
 
-* [ ] **T5.2 Authentication & Role Routing:**
+* [x] **T5.2 Authentication & Role Routing:**
 
-  * [ ] Build `AuthContext` with JWT persistence and protected route wrappers (`ComplainantRoute`, `StaffRoute`, `AdminRoute`).
+  * [x] Build `AuthContext` with JWT persistence and protected route wrappers (`ComplainantRoute`, `StaffRoute`, `AdminRoute`).
 
-  * [ ] Build clean Login and Registration pages with institutional ID validation.
+  * [x] Build clean Login and Registration pages with institutional ID validation.
 
-* [ ] **T5.3 Complainant Portal (`ComplainantLayout`):**
+* [x] **T5.3 Complainant Portal (`ComplainantLayout`):**
 
-  * [ ] Build **New Complaint Form** with campus zone selector, description, and optional image preview upload.
+  * [x] Build **New Complaint Form** with campus zone selector, description, and optional image preview upload.
 
-  * [ ] Build **My Complaints Dashboard** displaying tracking IDs, live status badges, and slide-over `AuditTimeline` inspection.
+  * [x] Build **My Complaints Dashboard** displaying tracking IDs, live status badges, and slide-over `AuditTimeline` inspection.
 
-* [ ] **T5.4 Department Staff Queue & Admin Console (`OperationsSidebarLayout`):**
+* [x] **T5.4 Department Staff Queue & Admin Console (`OperationsSidebarLayout`):**
 
-  * [ ] Build **Admin Triage Inbox** with filterable data table (by status, priority, category, AI status) and `520px` slide-over detail drawer.
+  * [x] Build **Admin Triage Inbox** with filterable data table (by status, priority, category, AI status) and `520px` slide-over detail drawer.
 
-  * [ ] Integrate **`AiAdvisoryCard`** inside the Admin drawer with one-click **`Accept & Assign`** and **`Override & Reassign`** workflows.
+  * [x] Integrate **`AiAdvisoryCard`** inside the Admin drawer with one-click **`Accept & Assign`** and **`Override & Reassign`** workflows.
 
-  * [ ] Build **Department Resolver View** allowing staff to filter assigned tickets, mark `In Progress`, and submit mandatory `Resolution Summary` notes.
+  * [x] Build **Department Resolver View** allowing staff to filter assigned tickets, mark `In Progress`, and submit mandatory `Resolution Summary` notes.
 
 **Phase 5 Exit Criteria:** All three user personas can log in and execute their complete end-to-end workflow in the browser with zero hardcoded mock data.
 
