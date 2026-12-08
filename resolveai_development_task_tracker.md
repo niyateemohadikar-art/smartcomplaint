@@ -16,7 +16,7 @@
 | **Phase 1** | Repository Scaffolding & Database Layer | Monorepo structure, MongoDB schemas, Seed scripts, Env configs | `[x] Completed` | 
 | **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[x] Completed` | 
 | **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[x] Completed` | 
-| **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[ ] Pending` | 
+| **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[x] Completed` | 
 | **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[ ] Pending` | 
 | **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[ ] Pending` | 
 
@@ -108,19 +108,19 @@
 
 *Goal: Connect the Node.js backend to the FastAPI microservice with zero-data-loss fault tolerance.*
 
-* [ ] **T4.1 Resilient AI Client Adapter (`server/src/services/aiClientService.js`):**
+* [x] **T4.1 Resilient AI Client Adapter (`server/src/services/aiClientService.js`):**
 
-  * [ ] Implement HTTP client using `AbortController` with a strict `2500ms` timeout.
+  * [x] Implement HTTP client using `AbortController` with a strict `2500ms` timeout.
 
-  * [ ] On success: Update complaint `aiAnalysis` (`status: "COMPLETED"`) and transition `SUBMITTED` $\rightarrow$ `TRIAGED`.
+  * [x] On success: Update complaint `aiAnalysis` (`status: "COMPLETED"`) and transition `SUBMITTED` $\rightarrow$ `TRIAGED`.
 
-  * [ ] On timeout/error: Catch gracefully, set `aiAnalysis.status = "FAILED"`, keep ticket in `SUBMITTED` state for manual Admin review, and never fail the user's `POST /api/complaints` request.
+  * [x] On timeout/error: Catch gracefully, set `aiAnalysis.status = "FAILED"`, keep ticket in `SUBMITTED` state for manual Admin review, and never fail the user's `POST /api/complaints` request.
 
-* [ ] **T4.2 Manual AI Retry & Override Logging:**
+* [x] **T4.2 Manual AI Retry & Override Logging:**
 
-  * [ ] Implement `POST /api/complaints/:id/retry-ai` (`ADMIN`) to re-run inference on tickets that failed during microservice downtime.
+  * [x] Implement `POST /api/complaints/:id/retry-ai` (`ADMIN`) to re-run inference on tickets that failed during microservice downtime.
 
-  * [ ] Wire `PATCH /api/complaints/:id/triage` to insert records into `ai_feedback_logs` whenever an Admin overrides AI-suggested category, priority, or department.
+  * [x] Wire `PATCH /api/complaints/:id/triage` to insert records into `ai_feedback_logs` whenever an Admin overrides AI-suggested category, priority, or department.
 
 **Phase 4 Exit Criteria:** Stopping the FastAPI server and submitting a complaint via Express succeeds (`201 Created`) with `aiAnalysis.status === "FAILED"`, and restarting FastAPI allows successful re-triage.
 

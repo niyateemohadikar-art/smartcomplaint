@@ -4,6 +4,7 @@ import {
   getComplaintById,
   listComplaints,
   reopenComplaint,
+  retryAiAnalysis,
   triageComplaint,
   updateComplaintStatus,
 } from '../controllers/complaintController.js';
@@ -24,6 +25,7 @@ router.post(
 router.get('/', listComplaints);
 router.get('/:id', getComplaintById);
 router.patch('/:id/triage', requireRole(ROLES.ADMIN), triageComplaint);
+router.post('/:id/retry-ai', requireRole(ROLES.ADMIN), retryAiAnalysis);
 router.patch(
   '/:id/status',
   requireRole(ROLES.DEPARTMENT_STAFF, ROLES.ADMIN),

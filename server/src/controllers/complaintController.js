@@ -8,11 +8,12 @@ import {
   PRIORITY_LIST,
   ROLES,
 } from '../config/constants.js';
-import { Complaint, Department, User } from '../models/index.js';
+import { AiFeedbackLog, Complaint, Department, User } from '../models/index.js';
 import { generateNextTrackingCode } from '../models/Counter.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { getRelativeUploadUrl } from '../middleware/uploadConfig.js';
 import { validateTransition } from '../services/stateMachineService.js';
+import { runAdvisoryTriage } from '../services/aiClientService.js';
 
 const createComplaintSchema = z.object({
   title: z.string().trim().min(5, 'Title must be at least 5 characters').max(200),
@@ -150,6 +151,8 @@ export async function createComplaint(req, res, next) {
         },
       ],
     });
+
+    await runAdvisoryTriage(complaint);
 
     const populated = await populateComplaintQuery(Complaint.findById(complaint._id));
     res.status(201).json({
@@ -323,10 +326,45 @@ export async function triageComplaint(req, res, next) {
     complaint.assignedStaff = staffMember ? staffMember._id : null;
     complaint.status = COMPLAINT_STATUS.ASSIGNED;
 
+    let wasOverridden = false;
+    if (complaint.aiAnalysis?.status === AI_ANALYSIS_STATUS.COMPLETED) {
+      const catMismatch =
+        complaint.aiAnalysis.suggestedCategory &&
+        complaint.aiAnalysis.suggestedCategory !== category;
+      const prioMismatch =
+        complaint.aiAnalysis.suggestedPriority &&
+        complaint.aiAnalysis.suggestedPriority !== priority;
+      const deptMismatch =
+        complaint.aiAnalysis.suggestedDepartmentCode &&
+        complaint.aiAnalysis.suggestedDepartmentCode !== department.code;
+
+      wasOverridden = Boolean(catMismatch || prioMismatch || deptMismatch);
+      complaint.aiAnalysis.wasOverriddenByHuman = wasOverridden;
+
+      if (wasOverridden) {
+        await AiFeedbackLog.create({
+          complaintId: complaint._id,
+          aiSuggestedCategory: complaint.aiAnalysis.suggestedCategory,
+          humanSelectedCategory: category,
+          aiSuggestedPriority: complaint.aiAnalysis.suggestedPriority,
+          humanSelectedPriority: priority,
+          aiSuggestedDepartment: complaint.aiAnalysis.suggestedDepartmentCode,
+          humanSelectedDepartment: department.code,
+          overriddenBy: req.user.id,
+          reason:
+            overrideReason ||
+            note ||
+            `Admin overrode AI suggestion during triage to ${department.code} (${priority}).`,
+        });
+      }
+    }
+
     const auditNote =
       note ||
       overrideReason ||
-      `Verified and assigned to ${department.name} (${priority} priority).`;
+      (wasOverridden
+        ? `Admin overrode AI recommendation and assigned to ${department.name} (${priority} priority).`
+        : `Verified and assigned to ${department.name} (${priority} priority).`);
 
     complaint.auditLogs.push({
       action: 'DEPARTMENT_ASSIGNED',
@@ -499,6 +537,37 @@ export async function reopenComplaint(req, res, next) {
     });
 
     await complaint.save();
+
+    const populated = await populateComplaintQuery(Complaint.findById(complaint._id));
+    res.json({
+      success: true,
+      data: {
+        complaint: serializeComplaintForRole(populated, req.user.role),
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function retryAiAnalysis(req, res, next) {
+  try {
+    const complaint = await findComplaintByIdOrTracking(req.params.id);
+    if (!complaint) {
+      throw new AppError('Complaint not found', 404, 'COMPLAINT_NOT_FOUND');
+    }
+
+    if (
+      ![COMPLAINT_STATUS.SUBMITTED, COMPLAINT_STATUS.TRIAGED].includes(complaint.status)
+    ) {
+      throw new AppError(
+        `Cannot re-run AI triage after ticket has reached ${complaint.status}`,
+        400,
+        'AI_RETRY_NOT_ALLOWED'
+      );
+    }
+
+    await runAdvisoryTriage(complaint);
 
     const populated = await populateComplaintQuery(Complaint.findById(complaint._id));
     res.json({
