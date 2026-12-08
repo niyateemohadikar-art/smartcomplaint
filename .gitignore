@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+client/dist/
+dist/
+build/
+
+# Uploads & logs
+server/uploads/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db

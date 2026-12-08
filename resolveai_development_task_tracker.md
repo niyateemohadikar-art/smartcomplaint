@@ -1,0 +1,181 @@
+# Development Task Tracker (`tracker.md`)
+
+**Project:** ResolveAI – Smart Campus Complaint Management System
+
+**Environment:** Google Antigravity
+
+**Reference Specs:** `ResolveAI_PRD.html`, `architecture.md`, `design.md`, `memry.md`, `rules.md`
+
+**Execution Strategy:** End-to-End Production Build (Zero Mock Data)
+
+## Milestone Overview & Progress
+
+| Phase | Milestone Name | Target Scope | Status | 
+| ----- | ----- | ----- | ----- | 
+| **Phase 0** | Documentation & Workspace Governance | PRD, Architecture, UI/UX System, Memory, Rules, Task Tracker | `[x] Completed` | 
+| **Phase 1** | Repository Scaffolding & Database Layer | Monorepo structure, MongoDB schemas, Seed scripts, Env configs | `[x] Completed` | 
+| **Phase 2** | Core Backend API & Lifecycle Engine | Auth/RBAC, Complaint CRUD, State Machine FSM, Audit Trail | `[ ] Pending` | 
+| **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[ ] Pending` | 
+| **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[ ] Pending` | 
+| **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[ ] Pending` | 
+| **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[ ] Pending` | 
+
+## Phase 1: Repository Scaffolding & Database Layer
+
+*Goal: Initialize the three-tier + microservice folder structure and establish validated Mongoose data models.*
+
+* [x] **T1.1 Initialize Monorepo Workspace:** Create `/client` (Vite + React + Tailwind CSS), `/server` (Node.js + Express.js), and `/ai-service` (Python + FastAPI) directories per `rules.md`.
+
+* [x] **T1.2 Configure Environment Management:** Create `.env.example` and config loaders for `MONGO_URI`, `JWT_SECRET`, `AI_SERVICE_URL`, `AI_TIMEOUT_MS=2500`, and `PORT`.
+
+* [x] **T1.3 Build Mongoose Schemas (`server/src/models/`):**
+
+  * [x] `User.js`: `campusId`, `fullName`, `email`, `passwordHash`, `role` (`COMPLAINANT`, `DEPARTMENT_STAFF`, `ADMIN`), `departmentId`.
+
+  * [x] `Department.js`: `code`, `name`, `description`, `slaHours` (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`).
+
+  * [x] `Complaint.js`: `trackingCode` (`CMP-YYYY-XXXXX`), `title`, `description`, `campusZone`, `attachments`, `status`, `category`, `priority`, `assignedDepartment`, `aiAnalysis` subdocument, and embedded `auditLogs` array.
+
+  * [x] `AiFeedbackLog.js`: Tracks human overrides against AI suggestions for accuracy reporting.
+
+* [x] **T1.4 Create Database Seed Script (`server/src/seed.js`):** Populate 6 standard campus departments and sample verified accounts (`ADMIN`, `DEPARTMENT_STAFF`, `COMPLAINANT`) for immediate local testing.
+
+**Phase 1 Exit Criteria:** Running `npm run seed` populates MongoDB cleanly with indexed collections and valid default accounts.
+
+## Phase 2: Core Backend API & Lifecycle Engine
+
+*Goal: Build the transactional Express.js REST API, JWT authentication, RBAC guards, and deterministic state machine.*
+
+* [ ] **T2.1 Authentication & RBAC Middleware:**
+
+  * [ ] Implement `POST /api/auth/register` and `POST /api/auth/login` with `bcrypt` password hashing and JWT token issuance.
+
+  * [ ] Implement `verifyToken` and `requireRole(...)` middlewares enforcing strict identity extraction from `req.user`.
+
+* [ ] **T2.2 Finite State Machine (`server/src/services/stateMachineService.js`):**
+
+  * [ ] Enforce valid transitions (`SUBMITTED` $\rightarrow$ `TRIAGED` $\rightarrow$ `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED`, plus `REOPENED`).
+
+  * [ ] Block unauthorized role transitions (e.g., prevent `DEPARTMENT_STAFF` from directly closing tickets or `COMPLAINANT` from assigning departments).
+
+* [ ] **T2.3 Complaint Intake & Query Endpoints:**
+
+  * [ ] `POST /api/complaints`: Validate payload, generate unique `trackingCode`, handle optional image upload (`<= 5MB`), persist initial `SUBMITTED` record with `COMPLAINT_CREATED` audit entry.
+
+  * [ ] `GET /api/complaints`: Apply role-scoped filtering (own tickets for Complainants, department queue for Staff, all tickets + filters for Admin).
+
+  * [ ] `GET /api/complaints/:id`: Enforce ownership/department authorization and strip internal notes when returning to `COMPLAINANT` role.
+
+* [ ] **T2.4 Operational Mutation Endpoints:**
+
+  * [ ] `PATCH /api/complaints/:id/triage` (`ADMIN`): Confirm or override AI category/priority/department and advance status to `ASSIGNED`.
+
+  * [ ] `PATCH /api/complaints/:id/status` (`DEPARTMENT_STAFF`, `ADMIN`): Transition `ASSIGNED` $\rightarrow$ `IN_PROGRESS` $\rightarrow$ `RESOLVED` $\rightarrow$ `CLOSED` with mandatory resolution notes.
+
+  * [ ] `POST /api/complaints/:id/reopen` (`COMPLAINANT`, `ADMIN`): Reopen disputed resolutions with mandatory reason.
+
+**Phase 2 Exit Criteria:** All core CRUD and state transitions pass REST API tests, and invalid transitions return HTTP `400`/`403` with audit trail integrity intact.
+
+## Phase 3: Decoupled Python AI Microservice
+
+*Goal: Build a standalone, modular, unit-tested FastAPI triage service adhering strictly to the JSON contract in `architecture.md`.*
+
+* [ ] **T3.1 FastAPI Application Setup (`ai-service/app/`):**
+
+  * [ ] Implement `main.py` exposing `GET /health` and `POST /api/v1/analyze`.
+
+  * [ ] Implement `schemas.py` with strict Pydantic models matching the Express $\leftrightarrow$ FastAPI contract.
+
+* [ ] **T3.2 Modular Inference Engine (`ai-service/app/classifier.py`):**
+
+  * [ ] Implement category classification across the 6 canonical campus domains.
+
+  * [ ] Implement severity/priority scoring (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`) with keyword/semantic hazard detection and human-readable `rationale`.
+
+  * [ ] Implement department mapping (`routingRecommendation`) and `requiresManualReview` flagging when confidence `< 0.60`.
+
+* [ ] **T3.3 Automated Pytest Suite (`ai-service/tests/`):**
+
+  * [ ] Test electrical/safety hazard detection (`CRITICAL` priority verification).
+
+  * [ ] Test ambiguous/short input fallback (`requiresManualReview: true`).
+
+  * [ ] Verify strict JSON schema compliance and sub-500ms local inference latency.
+
+**Phase 3 Exit Criteria:** `pytest` passes 100% of unit and contract tests; FastAPI runs independently on port `8000` with live Swagger docs at `/docs`.
+
+## Phase 4: Express $\leftrightarrow$ FastAPI Integration & Resilience
+
+*Goal: Connect the Node.js backend to the FastAPI microservice with zero-data-loss fault tolerance.*
+
+* [ ] **T4.1 Resilient AI Client Adapter (`server/src/services/aiClientService.js`):**
+
+  * [ ] Implement HTTP client using `AbortController` with a strict `2500ms` timeout.
+
+  * [ ] On success: Update complaint `aiAnalysis` (`status: "COMPLETED"`) and transition `SUBMITTED` $\rightarrow$ `TRIAGED`.
+
+  * [ ] On timeout/error: Catch gracefully, set `aiAnalysis.status = "FAILED"`, keep ticket in `SUBMITTED` state for manual Admin review, and never fail the user's `POST /api/complaints` request.
+
+* [ ] **T4.2 Manual AI Retry & Override Logging:**
+
+  * [ ] Implement `POST /api/complaints/:id/retry-ai` (`ADMIN`) to re-run inference on tickets that failed during microservice downtime.
+
+  * [ ] Wire `PATCH /api/complaints/:id/triage` to insert records into `ai_feedback_logs` whenever an Admin overrides AI-suggested category, priority, or department.
+
+**Phase 4 Exit Criteria:** Stopping the FastAPI server and submitting a complaint via Express succeeds (`201 Created`) with `aiAnalysis.status === "FAILED"`, and restarting FastAPI allows successful re-triage.
+
+## Phase 5: Role-Based React Frontend Application
+
+*Goal: Implement the civic-clarity UI/UX system in React + Tailwind CSS with real API integration.*
+
+* [ ] **T5.1 Design System Foundation (`client/src/`):**
+
+  * [ ] Configure Tailwind typography (`Inter` + `JetBrains Mono`) and semantic color tokens per `design.md`.
+
+  * [ ] Build shared atomic components: `StatusBadge`, `PriorityPill`, `AiAdvisoryCard`, `AuditTimeline`, and `FallbackAlertBanner`.
+
+* [ ] **T5.2 Authentication & Role Routing:**
+
+  * [ ] Build `AuthContext` with JWT persistence and protected route wrappers (`ComplainantRoute`, `StaffRoute`, `AdminRoute`).
+
+  * [ ] Build clean Login and Registration pages with institutional ID validation.
+
+* [ ] **T5.3 Complainant Portal (`ComplainantLayout`):**
+
+  * [ ] Build **New Complaint Form** with campus zone selector, description, and optional image preview upload.
+
+  * [ ] Build **My Complaints Dashboard** displaying tracking IDs, live status badges, and slide-over `AuditTimeline` inspection.
+
+* [ ] **T5.4 Department Staff Queue & Admin Console (`OperationsSidebarLayout`):**
+
+  * [ ] Build **Admin Triage Inbox** with filterable data table (by status, priority, category, AI status) and `520px` slide-over detail drawer.
+
+  * [ ] Integrate **`AiAdvisoryCard`** inside the Admin drawer with one-click **`Accept & Assign`** and **`Override & Reassign`** workflows.
+
+  * [ ] Build **Department Resolver View** allowing staff to filter assigned tickets, mark `In Progress`, and submit mandatory `Resolution Summary` notes.
+
+**Phase 5 Exit Criteria:** All three user personas can log in and execute their complete end-to-end workflow in the browser with zero hardcoded mock data.
+
+## Phase 6: Administrative Analytics & Pre-Launch Verification
+
+*Goal: Deliver operational intelligence dashboards and execute full-stack verification.*
+
+* [ ] **T6.1 Analytics Aggregation API (`GET /api/analytics/overview`):**
+
+  * [ ] Aggregate total complaints by status, category distribution, campus zone hotspots, average resolution turnaround time, and AI recommendation acceptance vs. override rate.
+
+* [ ] **T6.2 Admin Analytics Dashboard UI:**
+
+  * [ ] Render KPI summary cards, category/department workload breakdowns, and AI triage accuracy metrics using clean Tailwind visual bars/charts.
+
+* [ ] **T6.3 End-to-End Acceptance Verification:**
+
+  * [ ] Verify Scenario A: Student submits critical electrical hazard $\rightarrow$ AI classifies `CRITICAL` $\rightarrow$ Admin confirms department $\rightarrow$ Staff resolves $\rightarrow$ Admin closes.
+
+  * [ ] Verify Scenario B: Admin overrides misclassified AI suggestion $\rightarrow$ Override logged in `ai_feedback_logs` and reflected in AI accuracy metrics.
+
+  * [ ] Verify Scenario C: AI service offline during submission $\rightarrow$ Zero data loss $\rightarrow$ Admin manual triage succeeds.
+
+  * [ ] Verify Scenario D: Unauthorized cross-role API attempts (`COMPLAINANT` calling admin triage route) return `403 Forbidden`.
+
+**Phase 6 Exit Criteria:** All 4 end-to-end verification scenarios pass cleanly; documentation and codebase are ready for deployment and live demonstration.
