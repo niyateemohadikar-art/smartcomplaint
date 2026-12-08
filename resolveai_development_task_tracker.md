@@ -18,7 +18,7 @@
 | **Phase 3** | Decoupled Python AI Microservice | FastAPI service, Pydantic contracts, Classifier, Pytest suite | `[x] Completed` | 
 | **Phase 4** | Express $\leftrightarrow$ FastAPI Integration | Resilient AI client (`2500ms` timeout), Fallback handling, Override logs | `[x] Completed` | 
 | **Phase 5** | Role-Based React Frontend Application | Design tokens, Complainant Portal, Dept Queue, Admin Console | `[x] Completed` | 
-| **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[ ] Pending` | 
+| **Phase 6** | Administrative Analytics & Hardening | MongoDB aggregation pipelines, E2E verification, Security audit | `[x] Completed` | 
 
 ## Phase 1: Repository Scaffolding & Database Layer
 
@@ -160,22 +160,22 @@
 
 *Goal: Deliver operational intelligence dashboards and execute full-stack verification.*
 
-* [ ] **T6.1 Analytics Aggregation API (`GET /api/analytics/overview`):**
+* [x] **T6.1 Analytics Aggregation API (`GET /api/analytics/overview`):**
 
-  * [ ] Aggregate total complaints by status, category distribution, campus zone hotspots, average resolution turnaround time, and AI recommendation acceptance vs. override rate.
+  * [x] Aggregate total complaints by status, category distribution, campus zone hotspots, average resolution turnaround time, and AI recommendation acceptance vs. override rate.
 
-* [ ] **T6.2 Admin Analytics Dashboard UI:**
+* [x] **T6.2 Admin Analytics Dashboard UI:**
 
-  * [ ] Render KPI summary cards, category/department workload breakdowns, and AI triage accuracy metrics using clean Tailwind visual bars/charts.
+  * [x] Render KPI summary cards, category/department workload breakdowns, and AI triage accuracy metrics using clean Tailwind visual bars/charts.
 
-* [ ] **T6.3 End-to-End Acceptance Verification:**
+* [x] **T6.3 End-to-End Acceptance Verification:**
 
-  * [ ] Verify Scenario A: Student submits critical electrical hazard $\rightarrow$ AI classifies `CRITICAL` $\rightarrow$ Admin confirms department $\rightarrow$ Staff resolves $\rightarrow$ Admin closes.
+  * [x] Verify Scenario A: Student submits critical electrical hazard $\rightarrow$ AI classifies `CRITICAL` $\rightarrow$ Admin confirms department $\rightarrow$ Staff resolves $\rightarrow$ Admin closes.
 
-  * [ ] Verify Scenario B: Admin overrides misclassified AI suggestion $\rightarrow$ Override logged in `ai_feedback_logs` and reflected in AI accuracy metrics.
+  * [x] Verify Scenario B: Admin overrides misclassified AI suggestion $\rightarrow$ Override logged in `ai_feedback_logs` and reflected in AI accuracy metrics.
 
-  * [ ] Verify Scenario C: AI service offline during submission $\rightarrow$ Zero data loss $\rightarrow$ Admin manual triage succeeds.
+  * [x] Verify Scenario C: AI service offline during submission $\rightarrow$ Zero data loss $\rightarrow$ Admin manual triage succeeds.
 
-  * [ ] Verify Scenario D: Unauthorized cross-role API attempts (`COMPLAINANT` calling admin triage route) return `403 Forbidden`.
+  * [x] Verify Scenario D: Unauthorized cross-role API attempts (`COMPLAINANT` calling admin triage route) return `403 Forbidden`.
 
 **Phase 6 Exit Criteria:** All 4 end-to-end verification scenarios pass cleanly; documentation and codebase are ready for deployment and live demonstration.

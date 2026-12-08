@@ -7,6 +7,7 @@ import morgan from 'morgan';
 import authRoutes from './routes/authRoutes.js';
 import complaintRoutes from './routes/complaintRoutes.js';
 import departmentRoutes from './routes/departmentRoutes.js';
+import analyticsRoutes from './routes/analyticsRoutes.js';
 import { rejectNoSqlOperators } from './middleware/sanitizeInput.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -56,6 +57,7 @@ export function createApp({ clientOrigin = 'http://localhost:5173', enableLogs =
 
   app.use('/api/auth', authRoutes);
   app.use('/api/complaints', complaintRoutes);
+  app.use('/api/analytics', analyticsRoutes);
   app.use('/api', departmentRoutes);
 
   app.use(notFoundHandler);
