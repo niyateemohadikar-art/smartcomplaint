@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, FilePlus2, MapPin } from 'lucide-react';
+import { CheckCircle2, ClipboardList, Clock, FilePlus2, MapPin } from 'lucide-react';
 import { complaintsApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COMPLAINT_STATUS, formatDateTime } from '../utils/constants.js';
@@ -33,6 +33,7 @@ export function StudentPortalPage() {
     loadComplaints();
   }, [loadComplaints]);
 
+  const totalCount = complaints.length;
   const activeCount = complaints.filter(
     (c) => ![COMPLAINT_STATUS.RESOLVED, COMPLAINT_STATUS.CLOSED].includes(c.status)
   ).length;
@@ -47,50 +48,66 @@ export function StudentPortalPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Greeting Banner */}
+      <div className="bg-gradient-to-r from-indigo-50 via-violet-50 to-blue-50 border border-indigo-200/80 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My Complaints</h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            Track live resolution progress and review transparent audit updates.
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Hello, {user?.fullName || 'Student'}
+          </h1>
+          <p className="text-sm text-slate-600 mt-1">
+            Track and manage your submitted campus complaints and transparent audit timelines here.
           </p>
         </div>
 
         <Link
           to="/portal/new"
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold shadow-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
         >
           <FilePlus2 className="w-4 h-4" aria-hidden="true" />
-          Submit New Grievance
+          + New Complaint
         </Link>
       </div>
 
-      {/* Summary Stat Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+      {/* 3 KPI Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Active Tickets
+              Total Complaints
             </p>
-            <p className="text-3xl font-bold text-slate-900 mt-1">{activeCount}</p>
+            <p className="text-3xl font-bold text-slate-900 mt-1">{totalCount}</p>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">
-            In Progress / Queue
+          <span className="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <ClipboardList className="w-5 h-5" aria-hidden="true" />
           </span>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between">
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between shadow-sm">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              Resolved &amp; Closed Tickets
+              In Progress / Active
+            </p>
+            <p className="text-3xl font-bold text-slate-900 mt-1">{activeCount}</p>
+          </div>
+          <span className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <Clock className="w-5 h-5" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-5 flex items-center justify-between shadow-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Resolved &amp; Closed
             </p>
             <p className="text-3xl font-bold text-slate-900 mt-1">{resolvedCount}</p>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
-            Completed
+          <span className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
           </span>
         </div>
       </div>
 
+      {/* My Recent Complaints Table / List */}
       {loading ? (
         <LoadingState label="Loading your submitted grievances..." />
       ) : error ? (
@@ -110,48 +127,84 @@ export function StudentPortalPage() {
           }
         />
       ) : (
-        <div className="space-y-3">
-          {complaints.map((ticket) => (
-            <button
-              key={ticket._id}
-              type="button"
-              onClick={() => setSelectedComplaint(ticket)}
-              className="w-full text-left bg-white border border-slate-200 hover:border-blue-400 rounded-xl p-5 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            >
-              <div className="space-y-2 min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
-                    {ticket.trackingCode}
-                  </span>
-                  <StatusBadge status={ticket.status} />
-                  <PriorityPill priority={ticket.priority} status={ticket.status} />
-                </div>
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            <h2 className="text-base font-semibold text-slate-900">My Recent Complaints</h2>
+            <span className="text-xs font-medium text-slate-500">
+              Click any row to inspect timeline
+            </span>
+          </div>
 
-                <h2 className="text-base font-semibold text-slate-900 truncate">
-                  {ticket.title}
-                </h2>
-
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-                    {ticket.campusZone}
-                  </span>
-                  <span>
-                    Dept:{' '}
-                    <strong className="font-medium text-slate-800">
-                      {ticket.assignedDepartment?.name || 'Pending Triage'}
-                    </strong>
-                  </span>
-                  <span>Submitted {formatDateTime(ticket.createdAt)}</span>
-                </div>
-              </div>
-
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 shrink-0">
-                Inspect Timeline
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
-              </span>
-            </button>
-          ))}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50/80">
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Tracking ID
+                  </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Title
+                  </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 hidden md:table-cell">
+                    Zone &amp; Category
+                  </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Priority
+                  </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Status
+                  </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 hidden lg:table-cell">
+                    Date
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-200 text-sm">
+                {complaints.map((ticket) => (
+                  <tr
+                    key={ticket._id}
+                    onClick={() => setSelectedComplaint(ticket)}
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedComplaint(ticket);
+                      }
+                    }}
+                    className="hover:bg-slate-50 cursor-pointer transition"
+                  >
+                    <td className="py-3.5 px-4 font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">
+                      {ticket.trackingCode}
+                    </td>
+                    <td className="py-3.5 px-4">
+                      <p className="font-semibold text-slate-900 line-clamp-1">{ticket.title}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {ticket.assignedDepartment?.name || 'Pending Triage'}
+                      </p>
+                    </td>
+                    <td className="py-3.5 px-4 hidden md:table-cell">
+                      <p className="inline-flex items-center gap-1 text-xs text-slate-700">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                        {ticket.campusZone}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {ticket.category || ticket.aiAnalysis?.suggestedCategory || 'Pending'}
+                      </p>
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <PriorityPill priority={ticket.priority} status={ticket.status} />
+                    </td>
+                    <td className="py-3.5 px-4 whitespace-nowrap">
+                      <StatusBadge status={ticket.status} />
+                    </td>
+                    <td className="py-3.5 px-4 text-xs text-slate-500 hidden lg:table-cell whitespace-nowrap">
+                      {formatDateTime(ticket.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 

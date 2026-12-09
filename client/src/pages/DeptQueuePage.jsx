@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { CheckCircle2, ClipboardList, Clock } from 'lucide-react';
 import { complaintsApi, departmentsApi } from '../api/endpoints.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COMPLAINT_STATUS, PRIORITY_LIST, formatDateTime } from '../utils/constants.js';
@@ -12,6 +13,7 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
   const { user } = useAuth();
   const { globalSearch = '', zoneFilter = '' } = useOutletContext() || {};
   const [complaints, setComplaints] = useState([]);
+  const [stats, setStats] = useState({ assigned: 0, inProgress: 0, resolved: 0 });
   const [departments, setDepartments] = useState([]);
   const [priorityFilter, setPriorityFilter] = useState('');
   const [loading, setLoading] = useState(true);
@@ -33,15 +35,26 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
         departmentsApi.list(),
       ]);
 
-      let rows = complaintsData.complaints || [];
+      const fetched = complaintsData.complaints || [];
+      setStats({
+        assigned: fetched.filter((c) =>
+          [COMPLAINT_STATUS.ASSIGNED, COMPLAINT_STATUS.REOPENED].includes(c.status)
+        ).length,
+        inProgress: fetched.filter((c) => c.status === COMPLAINT_STATUS.IN_PROGRESS).length,
+        resolved: fetched.filter((c) =>
+          [COMPLAINT_STATUS.RESOLVED, COMPLAINT_STATUS.CLOSED].includes(c.status)
+        ).length,
+      });
+
+      let rows = fetched;
       if (filterMode === 'assigned') {
-        rows = rows.filter((c) =>
+        rows = fetched.filter((c) =>
           [COMPLAINT_STATUS.ASSIGNED, COMPLAINT_STATUS.REOPENED].includes(c.status)
         );
       } else if (filterMode === 'in_progress') {
-        rows = rows.filter((c) => c.status === COMPLAINT_STATUS.IN_PROGRESS);
+        rows = fetched.filter((c) => c.status === COMPLAINT_STATUS.IN_PROGRESS);
       } else if (filterMode === 'resolved') {
-        rows = rows.filter((c) =>
+        rows = fetched.filter((c) =>
           [COMPLAINT_STATUS.RESOLVED, COMPLAINT_STATUS.CLOSED].includes(c.status)
         );
       }
@@ -72,13 +85,14 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Greeting Banner */}
+      <div className="bg-gradient-to-r from-indigo-50 via-violet-50 to-blue-50 border border-indigo-200/80 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            {titleMap[filterMode]}
+            Hello, {user?.fullName || 'Department Staff'}
           </h1>
-          <p className="text-sm text-slate-600 mt-0.5">
-            {user?.departmentId?.name || 'Operational Unit'} — open any ticket to start work or log a resolution summary.
+          <p className="text-sm text-slate-600 mt-1">
+            {user?.departmentId?.name || 'Operational Unit'} — {titleMap[filterMode]}.
           </p>
         </div>
 
@@ -86,7 +100,7 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
           value={priorityFilter}
           onChange={(e) => setPriorityFilter(e.target.value)}
           aria-label="Filter by priority"
-          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shrink-0"
         >
           <option value="">All Priorities</option>
           {PRIORITY_LIST.map((p) => (
@@ -95,6 +109,45 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
             </option>
           ))}
         </select>
+      </div>
+
+      {/* 3 Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Assigned / Reopened
+            </p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{stats.assigned}</p>
+          </div>
+          <span className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+            <ClipboardList className="w-5 h-5" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              In Progress
+            </p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{stats.inProgress}</p>
+          </div>
+          <span className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <Clock className="w-5 h-5" aria-hidden="true" />
+          </span>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-xl p-4 flex items-center justify-between shadow-sm">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Resolved
+            </p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{stats.resolved}</p>
+          </div>
+          <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+            <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
+          </span>
+        </div>
       </div>
 
       {loading ? (
@@ -130,6 +183,9 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
                   <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 hidden lg:table-cell">
                     Updated
                   </th>
+                  <th className="py-3 px-4 text-xs font-semibold uppercase tracking-wider text-slate-500 text-right">
+                    Action
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 text-sm">
@@ -164,6 +220,11 @@ export function DeptQueuePage({ filterMode = 'assigned' }) {
                     </td>
                     <td className="py-3.5 px-4 text-xs text-slate-500 hidden lg:table-cell whitespace-nowrap">
                       {formatDateTime(ticket.updatedAt)}
+                    </td>
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                      <span className="inline-block px-3 py-1 rounded-lg bg-slate-100 hover:bg-blue-600 hover:text-white text-xs font-semibold text-slate-700 transition">
+                        Update
+                      </span>
                     </td>
                   </tr>
                 ))}

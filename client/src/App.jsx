@@ -4,6 +4,7 @@ import { ROLES, getRoleHomeRoute } from './utils/constants.js';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { ComplainantLayout } from './layouts/ComplainantLayout.jsx';
 import { OperationsSidebarLayout } from './layouts/OperationsSidebarLayout.jsx';
+import { LandingPage } from './pages/LandingPage.jsx';
 import { LoginPage } from './pages/LoginPage.jsx';
 import { RegisterPage } from './pages/RegisterPage.jsx';
 import { StudentPortalPage } from './pages/StudentPortalPage.jsx';
@@ -14,10 +15,10 @@ import { DepartmentsSlaPage } from './pages/DepartmentsSlaPage.jsx';
 import { AiAuditPage } from './pages/AiAuditPage.jsx';
 import { AnalyticsPage } from './pages/AnalyticsPage.jsx';
 
-function HomeRedirect() {
+function FallbackRedirect() {
   const { user, loading, isAuthenticated } = useAuth();
   if (loading) return null;
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isAuthenticated) return <Navigate to="/" replace />;
   return <Navigate to={getRoleHomeRoute(user.role)} replace />;
 }
 
@@ -26,7 +27,7 @@ export function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
 
@@ -75,7 +76,7 @@ export function App() {
             <Route path="ai-audit" element={<AiAuditPage />} />
           </Route>
 
-          <Route path="*" element={<HomeRedirect />} />
+          <Route path="*" element={<FallbackRedirect />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>

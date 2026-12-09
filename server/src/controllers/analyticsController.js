@@ -109,6 +109,19 @@ export async function getAnalyticsOverview(_req, res, next) {
             },
             { $sort: { total: -1 } },
           ],
+          byDate: [
+            {
+              $group: {
+                _id: {
+                  $dateToString: { format: '%Y-%m-%d', date: '$createdAt' },
+                },
+                count: { $sum: 1 },
+              },
+            },
+            { $sort: { _id: 1 } },
+            { $limit: 14 },
+            { $project: { _id: 0, date: '$_id', count: 1 } },
+          ],
           aiStats: [
             {
               $match: {
@@ -173,6 +186,7 @@ export async function getAnalyticsOverview(_req, res, next) {
         byCategory: facetResult?.byCategory || [],
         byZone: facetResult?.byZone || [],
         byDepartment: facetResult?.byDepartment || [],
+        byDate: facetResult?.byDate || [],
         aiMetrics: {
           triagedWithAi: aiStats.triagedWithAi,
           acceptedCount,
