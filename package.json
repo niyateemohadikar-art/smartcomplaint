@@ -4,6 +4,7 @@
   "private": true,
   "description": "ResolveAI Smart Campus Complaint Management System workspace scripts",
   "scripts": {
+    "dev": "node scripts/dev.mjs",
     "install:server": "npm --prefix server install",
     "install:client": "npm --prefix client install",
     "install:all": "npm --prefix server install && npm --prefix client install",
