@@ -1,3 +1,4 @@
+import dns from 'node:dns';
 import mongoose from 'mongoose';
 
 let memoryServer = null;
@@ -17,10 +18,26 @@ export async function connectDatabase(mongoUri) {
     throw new Error('Database connection failed: MONGO_URI is not configured.');
   }
 
-  await mongoose.connect(effectiveUri, {
-    autoIndex: true,
-    serverSelectionTimeoutMS: 5000,
-  });
+  try {
+    await mongoose.connect(effectiveUri, {
+      autoIndex: true,
+      serverSelectionTimeoutMS: 8000,
+    });
+  } catch (err) {
+    // Fallback for local Windows DNS servers that refuse SRV queries for mongodb+srv://
+    if (
+      effectiveUri.startsWith('mongodb+srv://') &&
+      /querySrv|ECONNREFUSED|ENOTFOUND/i.test(err?.message || '')
+    ) {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+      await mongoose.connect(effectiveUri, {
+        autoIndex: true,
+        serverSelectionTimeoutMS: 10000,
+      });
+    } else {
+      throw err;
+    }
+  }
 
   return mongoose.connection;
 }

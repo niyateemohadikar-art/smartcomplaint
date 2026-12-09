@@ -9,6 +9,13 @@ const DEMO_PASSWORD = process.env.SEED_USER_PASSWORD || 'ResolveAI@2026';
 
 export async function seedDatabase() {
   await Promise.all([
+    Department.createCollection().catch(() => {}),
+    User.createCollection().catch(() => {}),
+    Complaint.createCollection().catch(() => {}),
+    AiFeedbackLog.createCollection().catch(() => {}),
+  ]);
+
+  await Promise.all([
     Department.syncIndexes(),
     User.syncIndexes(),
     Complaint.syncIndexes(),
