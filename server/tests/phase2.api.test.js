@@ -27,6 +27,8 @@ async function api(path, { method = 'GET', token = null, body = null } = {}) {
 
 test.before(async () => {
   process.env.JWT_SECRET = 'resolveai_test_jwt_secret_key_32chars_min';
+  process.env.AI_SERVICE_URL = 'http://127.0.0.1:1';
+  process.env.AI_TIMEOUT_MS = '250';
   mongod = await MongoMemoryServer.create();
   await mongoose.connect(mongod.getUri());
   await seedDatabase();
