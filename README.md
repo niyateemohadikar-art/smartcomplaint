@@ -63,6 +63,40 @@ A production-grade, human-in-the-loop smart campus complaint management platform
 
 These are demo accounts; do not use them or demo credentials in a production deployment.
 
+## Deploy to Vercel
+
+The repository contains three independently deployable services. Create three Vercel projects from this same GitHub repository and set each project's **Root Directory**:
+
+| Service | Root Directory | Runtime |
+| --- | --- | --- |
+| Frontend | `client` | Vite |
+| REST API | `server` | Node.js / Express |
+| AI triage | `ai-service` | Python / FastAPI |
+
+Vercel detects the Vite and FastAPI builds. The Express app exports a Vercel-compatible handler while retaining its local `npm run dev` workflow. The SPA fallback in `client/vercel.json` supports direct navigation to client routes.
+
+### Configure project environment variables
+
+- **AI triage project:** `AI_MODEL_VERSION` and `AI_CONFIDENCE_THRESHOLD` are optional; defaults are `v1.0.0` and `0.60`.
+- **REST API project:** set `MONGO_URI` to a MongoDB Atlas connection string, `JWT_SECRET` to a strong unique value, `AI_SERVICE_URL` to the AI project's base URL, and `CLIENT_ORIGIN` to the frontend's exact production origin (for example, `https://resolveai-client.vercel.app`). Set `MAX_UPLOAD_MB=4`.
+- **Frontend project:** set `VITE_API_BASE_URL` to the API's base URL plus `/api` (for example, `https://resolveai-api.vercel.app/api`) and `VITE_MAX_UPLOAD_MB=4`.
+
+Create a MongoDB Atlas database and allow the API project's network access using the appropriate Vercel networking option for your plan. Do not commit credentials or paste them into source files.
+
+### Enable evidence uploads
+
+The API uses local disk storage during development and Vercel Blob in Vercel deployments. Create a **public** Blob store, connect it to the REST API project, and provide its `BLOB_READ_WRITE_TOKEN` to that project. Configure both upload-size variables above as `4`; this keeps the multipart request within Vercel Function's request-body limit. Evidence is stored as public Blob URLs, matching the current app's public attachment behavior.
+
+### Seed the production database
+
+After setting `MONGO_URI` and `SEED_USER_PASSWORD`, run the seed script once against the Atlas database:
+
+```powershell
+npm --prefix server run seed
+```
+
+Do not enable `SEED_ON_BOOT` for the deployed API.
+
 ## Verification
 
 Run commands from the repository root:
@@ -70,5 +104,7 @@ Run commands from the repository root:
 ```powershell
 npm test
 npm run build
-ai-service\.venv\Scripts\python.exe -m pytest -v ai-service
+Push-Location ai-service
+.\.venv\Scripts\python.exe -m pytest -v
+Pop-Location
 ```

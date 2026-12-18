@@ -4,6 +4,8 @@ import { ArrowLeft, CheckCircle2, ImagePlus, Send, X } from 'lucide-react';
 import { complaintsApi } from '../api/endpoints.js';
 import { CAMPUS_ZONES, CATEGORIES } from '../utils/constants.js';
 
+const maxUploadMb = Number.parseInt(import.meta.env.VITE_MAX_UPLOAD_MB || '5', 10) || 5;
+
 export function NewComplaintPage() {
   const navigate = useNavigate();
   const [campusZone, setCampusZone] = useState(CAMPUS_ZONES[0]);
@@ -23,8 +25,8 @@ export function NewComplaintPage() {
       setError('Please select a JPEG, PNG, or WebP image.');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Image must be 5 MB or smaller.');
+    if (file.size > maxUploadMb * 1024 * 1024) {
+      setError(`Image must be ${maxUploadMb} MB or smaller.`);
       return;
     }
     setError('');
@@ -219,7 +221,7 @@ export function NewComplaintPage() {
         {/* Step 3: Optional Evidence Upload */}
         <div>
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-            3. Photo Evidence (Optional, JPEG/PNG/WebP up to 5 MB)
+            3. Photo Evidence (Optional, JPEG/PNG/WebP up to {maxUploadMb} MB)
           </label>
 
           {!previewUrl ? (

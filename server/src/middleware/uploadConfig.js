@@ -15,7 +15,7 @@ const MIME_TO_EXT = {
   'image/webp': '.webp',
 };
 
-const storage = multer.diskStorage({
+const diskStorage = multer.diskStorage({
   destination(_req, _file, cb) {
     const now = new Date();
     const year = String(now.getUTCFullYear());
@@ -29,6 +29,8 @@ const storage = multer.diskStorage({
     cb(null, `${crypto.randomUUID()}${ext}`);
   },
 });
+
+const storage = process.env.VERCEL === '1' ? multer.memoryStorage() : diskStorage;
 
 function fileFilter(_req, file, cb) {
   if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
@@ -53,6 +55,34 @@ export const uploadEvidence = multer({
     files: 3,
   },
 });
+
+export async function persistEvidence(file) {
+  if (process.env.VERCEL === '1') {
+    if (!process.env.BLOB_READ_WRITE_TOKEN) {
+      throw new AppError(
+        'Evidence storage is not configured on Vercel (missing BLOB_READ_WRITE_TOKEN).',
+        503,
+        'UPLOAD_STORAGE_UNCONFIGURED'
+      );
+    }
+    const { put } = await import('@vercel/blob');
+    const now = new Date();
+    const year = String(now.getUTCFullYear());
+    const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+    const ext = MIME_TO_EXT[file.mimetype];
+    const blob = await put(
+      `evidence/${year}/${month}/${crypto.randomUUID()}${ext}`,
+      file.buffer,
+      {
+        access: 'public',
+        contentType: file.mimetype,
+      }
+    );
+    return blob.url;
+  }
+
+  return getRelativeUploadUrl(file.path);
+}
 
 export function getRelativeUploadUrl(absoluteFilePath) {
   const rel = path.relative(uploadsRoot, absoluteFilePath).replace(/\\/g, '/');

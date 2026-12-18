@@ -11,7 +11,7 @@ import {
 import { AiFeedbackLog, Complaint, Department, User } from '../models/index.js';
 import { generateNextTrackingCode } from '../models/Counter.js';
 import { AppError } from '../middleware/errorHandler.js';
-import { getRelativeUploadUrl } from '../middleware/uploadConfig.js';
+import { persistEvidence } from '../middleware/uploadConfig.js';
 import { validateTransition } from '../services/stateMachineService.js';
 import { runAdvisoryTriage } from '../services/aiClientService.js';
 
@@ -117,11 +117,11 @@ export async function createComplaint(req, res, next) {
 
     const { title, description, campusZone, category } = parsed.data;
     const files = Array.isArray(req.files) ? req.files : req.file ? [req.file] : [];
-    const attachments = files.map((file) => ({
+    const attachments = await Promise.all(files.map(async (file) => ({
       fileName: file.originalname,
-      fileUrl: getRelativeUploadUrl(file.path),
+      fileUrl: await persistEvidence(file),
       mimeType: file.mimetype,
-    }));
+    })));
 
     const trackingCode = await generateNextTrackingCode();
 
