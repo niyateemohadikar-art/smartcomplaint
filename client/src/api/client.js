@@ -44,8 +44,12 @@ export async function apiRequest(path, { method = 'GET', body = null, isFormData
     if (response.status === 401) {
       setStoredToken(null);
     }
+    const fallbackMessage =
+      response.status === 404
+        ? 'API endpoint not found (404). Ensure the Express API is running and /api requests are routed to it.'
+        : `Request failed with status ${response.status}`;
     throw new ApiError(
-      payload.message || `Request failed with status ${response.status}`,
+      payload.message || fallbackMessage,
       response.status,
       payload.code || 'API_ERROR'
     );
