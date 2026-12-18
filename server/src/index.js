@@ -8,6 +8,28 @@ import { seedDatabase } from './seed.js';
 
 const env = getEnvConfig({ requireSecrets: false });
 
+function mapStartupErrorToAppError(err) {
+  if (err instanceof AppError) {
+    return err;
+  }
+  const msg = err?.message || '';
+  if (/Missing required environment variable|Missing or weak environment variable|MONGO_URI/i.test(msg)) {
+    return new AppError(msg, 500, 'SERVER_CONFIG_ERROR');
+  }
+  if (err?.code === 8000 || err?.code === 18 || /bad auth|authentication failed/i.test(msg)) {
+    return new AppError(
+      'Database authentication failed. Verify the MONGO_URI username and password in server environment variables.',
+      503,
+      'DATABASE_AUTH_FAILED'
+    );
+  }
+  return new AppError(
+    'Database connection unavailable. Check MONGO_URI and Atlas Network Access.',
+    503,
+    'DATABASE_UNAVAILABLE'
+  );
+}
+
 const app = express();
 app.use(async (req, _res, next) => {
   if (req.path === '/api/health') {
@@ -18,16 +40,8 @@ app.use(async (req, _res, next) => {
     await connectDatabase(runtimeEnv.mongoUri);
     return next();
   } catch (err) {
-    if (err instanceof AppError) {
-      return next(err);
-    }
-    return next(
-      new AppError(
-        err?.message || 'Database connection unavailable',
-        503,
-        'DATABASE_UNAVAILABLE'
-      )
-    );
+    console.error('[ResolveAI DB Connection Error]', err?.code || err?.name, err?.message);
+    return next(mapStartupErrorToAppError(err));
   }
 });
 app.use(

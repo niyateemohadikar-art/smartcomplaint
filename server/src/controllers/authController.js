@@ -106,7 +106,7 @@ export async function login(req, res, next) {
       .select('+passwordHash')
       .populate('departmentId', 'code name category slaHours');
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || !user.passwordHash) {
       throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
     }
 

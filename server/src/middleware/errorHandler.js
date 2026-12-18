@@ -62,6 +62,24 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
+  if (
+    err?.name === 'MongoNetworkError' ||
+    err?.name === 'MongooseServerSelectionError' ||
+    err?.code === 8000 ||
+    err?.code === 18
+  ) {
+    console.error('[ResolveAI Database Error]', err?.code || err?.name, err?.message);
+    const isAuth =
+      err?.code === 8000 || err?.code === 18 || /bad auth|authentication failed/i.test(err?.message || '');
+    return res.status(503).json({
+      success: false,
+      message: isAuth
+        ? 'Database authentication failed. Verify MONGO_URI credentials.'
+        : 'Database connection unavailable. Please try again shortly.',
+      code: isAuth ? 'DATABASE_AUTH_FAILED' : 'DATABASE_UNAVAILABLE',
+    });
+  }
+
   console.error('[ResolveAI Error]', err);
   return res.status(500).json({
     success: false,
